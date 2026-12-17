@@ -1,7 +1,11 @@
 import { Wallet } from "@ethersproject/wallet";
 import { ClobClient, type ApiKeyCreds, Chain, Side, OrderType } from "@polymarket/clob-client";
+import type { BuilderConfig } from "@polymarket/builder-signing-sdk";
 import type { OrderBook, OrderRequest, OrderResult, Market, PriceLevel } from "../types";
 import type { ILogger } from "../core/logger";
+
+export { buildOptionalBuilderConfig, validateBuilderSigningUrl } from "./builderConfig";
+export type { BuilderAttributionInput } from "./builderConfig";
 
 export interface IPolymarketClient {
   getMarkets(cursor?: string): Promise<{ markets: Market[]; nextCursor?: string }>;
@@ -25,10 +29,23 @@ export class PolymarketClient implements IPolymarketClient {
     chainId: Chain,
     privateKey: string,
     creds?: ApiKeyCreds,
-    logger?: ILogger
+    logger?: ILogger,
+    builderConfig?: BuilderConfig
   ) {
     const wallet = new Wallet(privateKey);
-    this.client = new ClobClient(host, chainId, wallet, creds);
+    this.client = builderConfig
+      ? new ClobClient(
+          host,
+          chainId,
+          wallet,
+          creds,
+          undefined,
+          undefined,
+          undefined,
+          undefined,
+          builderConfig
+        )
+      : new ClobClient(host, chainId, wallet, creds);
     this.logger = logger ?? { debug: () => {}, info: () => {}, warn: () => {}, error: () => {}, child: () => this.logger! };
   }
 
