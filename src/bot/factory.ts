@@ -1,5 +1,6 @@
 import { Chain } from "@polymarket/clob-client";
 import { PolymarketClient, MockPolymarketClient, type IPolymarketClient } from "../client";
+import { buildOptionalBuilderConfig } from "../client/builderConfig";
 import { EventBus } from "../core/events";
 import { Logger } from "../core/logger";
 import { SQLiteStore } from "../core/store";
@@ -42,6 +43,11 @@ export function createBot(config: Partial<BotConfig> = {}): BotInstance {
     apiKey: config.apiKey,
     apiSecret: config.apiSecret,
     apiPassphrase: config.apiPassphrase,
+    builderSigningUrl: config.builderSigningUrl,
+    builderSigningToken: config.builderSigningToken,
+    builderApiKey: config.builderApiKey,
+    builderApiSecret: config.builderApiSecret,
+    builderApiPassphrase: config.builderApiPassphrase,
     riskLimits: { ...DEFAULT_RISK_LIMITS, ...config.riskLimits },
     strategies: config.strategies ?? ["market-maker"],
     dryRun: config.dryRun ?? true,
@@ -56,6 +62,7 @@ export function createBot(config: Partial<BotConfig> = {}): BotInstance {
     client = new MockPolymarketClient();
     logger.info("Using mock client (dry run mode)");
   } else {
+    const builderConfig = buildOptionalBuilderConfig(fullConfig);
     client = new PolymarketClient(
       fullConfig.host,
       fullConfig.chainId as Chain,
@@ -63,7 +70,8 @@ export function createBot(config: Partial<BotConfig> = {}): BotInstance {
       fullConfig.apiKey && fullConfig.apiSecret && fullConfig.apiPassphrase
         ? { key: fullConfig.apiKey, secret: fullConfig.apiSecret, passphrase: fullConfig.apiPassphrase }
         : undefined,
-      logger
+      logger,
+      builderConfig
     );
   }
 
@@ -133,6 +141,19 @@ export function loadConfigFromEnv(): Partial<BotConfig> {
     apiKey: process.env.POLYMARKET_API_KEY,
     apiSecret: process.env.POLYMARKET_API_SECRET,
     apiPassphrase: process.env.POLYMARKET_API_PASSPHRASE,
+    builderSigningUrl:
+      process.env.POLYMARKET_BUILDER_SIGNING_URL ??
+      process.env.POLY_BUILDER_SIGNING_URL ??
+      process.env.POLY_BUILDER_REMOTE_URL,
+    builderSigningToken:
+      process.env.POLYMARKET_BUILDER_SIGNING_TOKEN ??
+      process.env.POLY_BUILDER_SIGNING_TOKEN ??
+      process.env.POLY_BUILDER_REMOTE_TOKEN,
+    builderApiKey: process.env.POLYMARKET_BUILDER_API_KEY ?? process.env.POLY_BUILDER_API_KEY,
+    builderApiSecret:
+      process.env.POLYMARKET_BUILDER_API_SECRET ?? process.env.POLY_BUILDER_API_SECRET,
+    builderApiPassphrase:
+      process.env.POLYMARKET_BUILDER_API_PASSPHRASE ?? process.env.POLY_BUILDER_API_PASSPHRASE,
     dryRun: process.env.DRY_RUN !== "false",
     strategies: process.env.STRATEGIES?.split(",") ?? undefined,
     gamma: {

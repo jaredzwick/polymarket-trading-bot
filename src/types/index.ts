@@ -89,6 +89,11 @@ export interface BotConfig {
   apiKey?: string;
   apiSecret?: string;
   apiPassphrase?: string;
+  builderSigningUrl?: string;
+  builderSigningToken?: string;
+  builderApiKey?: string;
+  builderApiSecret?: string;
+  builderApiPassphrase?: string;
   riskLimits: RiskLimits;
   strategies: string[];
   dryRun: boolean;
